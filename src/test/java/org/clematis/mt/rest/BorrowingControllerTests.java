@@ -3,9 +3,14 @@ package org.clematis.mt.rest;
 import java.util.List;
 
 import org.clematis.mt.dto.CreditSummaryDTO;
+import org.clematis.mt.projections.CreditSummaryProjection;
+import org.clematis.mt.repository.BorrowingRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -20,6 +25,9 @@ import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 @SuppressWarnings({"checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals"})
 public class BorrowingControllerTests extends HateoasApiTests {
 
+    @Autowired
+    private BorrowingRepository borrowingRepository;
+
     /**
      * Verifies that the credit summary endpoint returns HTTP 200 OK for RUB.
      */
@@ -28,8 +36,9 @@ public class BorrowingControllerTests extends HateoasApiTests {
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
             + mock.getAccessToken(aTokenConfig().build()));
+        headers.setAccept(List.of(MediaTypes.HAL_JSON));
 
-        ResponseEntity<List<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
+        ResponseEntity<CollectionModel<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
             .exchange("/api/borrowing/summary?code=RUB", HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {});
@@ -45,16 +54,17 @@ public class BorrowingControllerTests extends HateoasApiTests {
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
             + mock.getAccessToken(aTokenConfig().build()));
+        headers.setAccept(List.of(MediaTypes.HAL_JSON));
 
-        ResponseEntity<List<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
+        ResponseEntity<CollectionModel<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
             .exchange("/api/borrowing/summary?code=RUB", HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {});
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        List<CreditSummaryDTO> body = response.getBody();
+        CollectionModel<CreditSummaryDTO> body = response.getBody();
         Assertions.assertNotNull(body);
-        Assertions.assertFalse(body.isEmpty(), "Credit summary should have at least one entry");
+        Assertions.assertEquals(1, body.getContent().size(), "Credit summary should have one entry");
     }
 
     /**
@@ -65,17 +75,18 @@ public class BorrowingControllerTests extends HateoasApiTests {
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
             + mock.getAccessToken(aTokenConfig().build()));
+        headers.setAccept(List.of(MediaTypes.HAL_JSON));
 
-        ResponseEntity<List<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
+        ResponseEntity<CollectionModel<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
             .exchange("/api/borrowing/summary?code=RUB", HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {});
 
-        List<CreditSummaryDTO> body = response.getBody();
+        CollectionModel<CreditSummaryDTO> body = response.getBody();
         Assertions.assertNotNull(body);
-        Assertions.assertFalse(body.isEmpty());
+        Assertions.assertEquals(1, body.getContent().size());
 
-        CreditSummaryDTO dto = body.get(0);
+        CreditSummaryDTO dto = body.getContent().iterator().next();
 
         // Total borrowed should be non-negative
         Assertions.assertNotNull(dto.getTotalBorrowed());
@@ -102,13 +113,13 @@ public class BorrowingControllerTests extends HateoasApiTests {
         Assertions.assertTrue(dto.getRemainingBalance() >= 0,
             "Remaining balance should be non-negative");
 
-        // Verify: remaining = borrowed + increased - writtenOff - paidPrincipal
-        double expectedRemaining = dto.getTotalBorrowed()
-            + dto.getTotalIncreased()
-            - dto.getTotalWrittenOff()
-            - dto.getTotalPaidPrincipal();
-        Assertions.assertEquals(expectedRemaining, dto.getRemainingBalance(), 0.01,
-            "Remaining balance should equal borrowed + increased - writtenOff - paidPrincipal");
+        CreditSummaryProjection expected = borrowingRepository.getCreditSummary("RUB");
+        Assertions.assertEquals(expected.getTotalBorrowed(), dto.getTotalBorrowed());
+        Assertions.assertEquals(expected.getTotalIncreased(), dto.getTotalIncreased());
+        Assertions.assertEquals(expected.getTotalWrittenOff(), dto.getTotalWrittenOff());
+        Assertions.assertEquals(expected.getTotalPaidPrincipal(), dto.getTotalPaidPrincipal());
+        Assertions.assertEquals(expected.getTotalPaidInterest(), dto.getTotalPaidInterest());
+        Assertions.assertEquals(expected.getRemainingBalance(), dto.getRemainingBalance());
     }
 
     /**
@@ -119,17 +130,19 @@ public class BorrowingControllerTests extends HateoasApiTests {
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
             + mock.getAccessToken(aTokenConfig().build()));
+        headers.setAccept(List.of(MediaTypes.HAL_JSON));
 
-        ResponseEntity<List<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
+        ResponseEntity<CollectionModel<CreditSummaryDTO>> response = getRestTemplateWithHalMessageConverter()
             .exchange("/api/borrowing/summary?code=RUB", HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {});
 
-        List<CreditSummaryDTO> body = response.getBody();
+        CollectionModel<CreditSummaryDTO> body = response.getBody();
         Assertions.assertNotNull(body);
-        Assertions.assertFalse(body.isEmpty());
+        Assertions.assertEquals(1, body.getContent().size());
+        Assertions.assertTrue(body.hasLink("self"));
 
-        CreditSummaryDTO dto = body.get(0);
+        CreditSummaryDTO dto = body.getContent().iterator().next();
 
         // All fields should be present
         Assertions.assertNotNull(dto.getTotalBorrowed());

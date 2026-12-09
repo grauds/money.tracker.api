@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Repository tests for Borrowing data access.
@@ -21,53 +20,58 @@ public class BorrowingRepositoryTests extends ClematisMoneyTrackerApplicationTes
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    /** Verifies payment status, generated payments, and multiple payments on one loan. */
+    /** Verifies the summary against the loans and payments in the test database. */
     @Test
-    @Transactional
     public void testCreditSummaryPaymentRules() {
-        Integer sourceId = jdbcTemplate.queryForObject("SELECT FIRST 1 ID FROM BORROWING", Integer.class);
-        String code = jdbcTemplate.queryForObject("""
-                SELECT MT.CODE FROM BORROWING B JOIN MONEYTYPE MT ON MT.ID = B.MONEYTYPE WHERE B.ID = ?
-                """, String.class, sourceId);
-        int loanId = jdbcTemplate.queryForObject("SELECT COALESCE(MIN(ID), 0) - 1 FROM BORROWING", Integer.class);
-        int paymentId = jdbcTemplate.queryForObject(
-                "SELECT COALESCE(MIN(ID), 0) - 10 FROM BORROWINGPAYMENT", Integer.class);
-        CreditSummaryProjection before = borrowingRepository.getCreditSummary(code);
-        double borrowed = before.getTotalBorrowed();
-        double increased = before.getTotalIncreased();
-        double paid = before.getTotalPaidPrincipal();
-        double writtenOff = before.getTotalWrittenOff();
-        double interest = before.getTotalPaidInterest();
-        double remaining = before.getRemainingBalance();
-
-        jdbcTemplate.update("""
-                INSERT INTO BORROWING (ID, ACCOUNT, AUTOBUILDPAYMENTS, BALANCE, COMM, CREDITDATE, CREDITSUM,
-                    MONEYTYPE, NAME, ORGANIZATION, PAYMENTSSTATE, PERIODICITY, USERMT, ISCLOSED,
-                    INTERESTBASE, LOCKAUTOCALCPAYMENT)
-                SELECT ?, ACCOUNT, 0, 0, COMM, CREDITDATE, 1000, MONEYTYPE, 'summary test', ORGANIZATION,
-                    0, PERIODICITY, USERMT, 0, INTERESTBASE, 0 FROM BORROWING WHERE ID = ?
-                """, loanId, sourceId);
-        addPayment(paymentId, loanId, 1, 1, 100, 10, 200, 999);
-        addPayment(paymentId + 1, loanId, 2, 0, 50, 80, 30, 999);
-        addPayment(paymentId + 2, loanId, 0, 0, 500, 500, 500, 999);
-        addPayment(paymentId + 3, loanId, 1, 0, 20, 0, 0, 999);
-
-        CreditSummaryProjection after = borrowingRepository.getCreditSummary(code);
-        Assertions.assertEquals(1000, after.getTotalBorrowed() - borrowed, 0.01);
-        Assertions.assertEquals(230, after.getTotalIncreased() - increased, 0.01);
-        Assertions.assertEquals(120, after.getTotalPaidPrincipal() - paid, 0.01);
-        Assertions.assertEquals(50, after.getTotalWrittenOff() - writtenOff, 0.01);
-        Assertions.assertEquals(10, after.getTotalPaidInterest() - interest, 0.01);
-        Assertions.assertEquals(1060, after.getRemainingBalance() - remaining, 0.02);
-    }
-
-    private void addPayment(int id, int loanId, int status, int generated, double principal,
-            double interest, double increase, double totalPaid) {
-        jdbcTemplate.update("""
-                INSERT INTO BORROWINGPAYMENT (ID, CREDIT, GENERATED, HIDDENINCALENDAR, INDX, PAYMENTDATE,
-                    STATUS, PAYMENTTYPE, PRINCIPAL, INTEREST, INCREASE, TOTALPAID)
-                VALUES (?, ?, ?, 0, 0, DATE '2020-01-01', ?, 0, ?, ?, ?, ?)
-                """, id, loanId, generated, status, principal, interest, increase, totalPaid);
+        double[] expected = new double[6];
+        int loans = jdbcTemplate.query("""
+                SELECT B.CREDITSUM,
+                    (SELECT * FROM CROSS_RATE_2(MT.CODE, 'RUB', B.CREDITDATE)) AS HISTORICAL_RATE,
+                    (SELECT * FROM CROSS_RATE_2(MT.CODE, 'RUB', CURRENT_DATE)) AS CURRENT_RATE
+                FROM BORROWING B JOIN MONEYTYPE MT ON MT.ID = B.MONEYTYPE
+                """, rs -> {
+                    int count = 0;
+                    while (rs.next()) {
+                        expected[0] += rs.getDouble("CREDITSUM") / rs.getDouble("HISTORICAL_RATE");
+                        expected[5] += rs.getDouble("CREDITSUM") / rs.getDouble("CURRENT_RATE");
+                        count++;
+                    }
+                    return count;
+                });
+        int payments = jdbcTemplate.query("""
+                SELECT BP.STATUS, BP.PRINCIPAL, BP.INTEREST, BP.INCREASE,
+                    (SELECT * FROM CROSS_RATE_2(MT.CODE, 'RUB', BP.PAYMENTDATE)) AS HISTORICAL_RATE,
+                    (SELECT * FROM CROSS_RATE_2(MT.CODE, 'RUB', CURRENT_DATE)) AS CURRENT_RATE
+                FROM BORROWINGPAYMENT BP JOIN BORROWING B ON B.ID = BP.CREDIT
+                JOIN MONEYTYPE MT ON MT.ID = B.MONEYTYPE
+                """, rs -> {
+                    int count = 0;
+                    while (rs.next()) {
+                        int status = rs.getInt("STATUS");
+                        if (status == 1 || status == 2) {
+                            double principal = rs.getDouble("PRINCIPAL");
+                            double increase = rs.getDouble("INCREASE");
+                            double rate = rs.getDouble("HISTORICAL_RATE");
+                            expected[1] += increase / rate;
+                            expected[status == 1 ? 3 : 2] += principal / rate;
+                            if (status == 1) {
+                                expected[4] += rs.getDouble("INTEREST") / rate;
+                            }
+                            expected[5] += (increase - principal) / rs.getDouble("CURRENT_RATE");
+                            count++;
+                        }
+                    }
+                    return count;
+                });
+        Assertions.assertTrue(loans > 0, "Test database should contain loans");
+        Assertions.assertTrue(payments > 0, "Test database should contain completed payments");
+        CreditSummaryProjection result = borrowingRepository.getCreditSummary("RUB");
+        Assertions.assertEquals(expected[0], result.getTotalBorrowed(), 0.01);
+        Assertions.assertEquals(expected[1], result.getTotalIncreased(), 0.01);
+        Assertions.assertEquals(expected[2], result.getTotalWrittenOff(), 0.01);
+        Assertions.assertEquals(expected[3], result.getTotalPaidPrincipal(), 0.01);
+        Assertions.assertEquals(expected[4], result.getTotalPaidInterest(), 0.01);
+        Assertions.assertEquals(expected[5], result.getRemainingBalance(), 0.01);
     }
 
     /**
@@ -117,13 +121,6 @@ public class BorrowingRepositoryTests extends ClematisMoneyTrackerApplicationTes
         Assertions.assertTrue(result.getRemainingBalance() >= 0,
             "Remaining balance should be non-negative");
 
-        // Verify: remaining = borrowed + increased - writtenOff - paidPrincipal
-        double expectedRemaining = result.getTotalBorrowed()
-            + result.getTotalIncreased()
-            - result.getTotalWrittenOff()
-            - result.getTotalPaidPrincipal();
-        Assertions.assertEquals(expectedRemaining, result.getRemainingBalance(), 0.01,
-            "Remaining balance should equal borrowed + increased - writtenOff - paidPrincipal");
     }
 
     /**
