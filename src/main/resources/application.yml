@@ -63,7 +63,7 @@ logging:
   level:
     org.springframework.security: INFO
     org.springframework.security.oauth2: INFO
-    org.springframework.web: INFO
+    org.springframework.web: DEBUG
   file:
     path:
       ${LOG_PATH}
