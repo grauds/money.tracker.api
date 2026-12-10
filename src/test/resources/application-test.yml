@@ -13,3 +13,11 @@ spring:
         jwt:
           issuer-uri: "${KEYCLOAK_URL}:${KEYCLOAK_PORT}/realms/clematis"
           jwk-set-uri: "${KEYCLOAK_URL}:${KEYCLOAK_PORT}/realms/clematis/protocol/openid-connect/certs"
+
+
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          log:
+            warnings: false
