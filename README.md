@@ -40,7 +40,7 @@ docker build -t money.tracker.api .
 ```
 The application is meant to be deployed with Docker compose along with a Firefox 2.5.9-sc database as a dependency. The suggested Docker compose configuration can be found [here](https://github.com/grauds/money.tracker.api/blob/master/jenkins/docker-compose.yml). 
 
-## Disclaimer
+## Deprecation warning
 
 Unfortunately, the desktop MoneyTracker application is discontinued, so there is no hope it will use Firebird 3, 4 or 5 version any time soon.
 
