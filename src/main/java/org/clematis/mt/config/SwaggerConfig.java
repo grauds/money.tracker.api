@@ -1,7 +1,7 @@
 package org.clematis.mt.config;
 
-import static org.springdoc.core.Constants.ALL_PATTERN;
-import org.springdoc.core.GroupedOpenApi;
+import static org.springdoc.core.utils.Constants.ALL_PATTERN;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointProperties;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
@@ -63,7 +63,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Accounts")
             .pathsToMatch("/api/accounts/**", "/api/accountGroups/**", "/api/accountsTotals/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Accounts API")
                     .version(buildProperties.getVersion())
@@ -80,7 +80,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Commodities")
             .pathsToMatch("/api/commodities/**", "/api/commodityGroups/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Commodities API")
                     .version(buildProperties.getVersion())
@@ -97,7 +97,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Expenses")
             .pathsToMatch("/api/expenses/**", "/api/expenseItems/**", "/api/agentCommodityGroupExpenses/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Expenses API")
                     .version(buildProperties.getVersion())
@@ -114,7 +114,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Income")
             .pathsToMatch("/api/incomes/**", "/api/incomeItems/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Income API")
                     .version(buildProperties.getVersion())
@@ -131,7 +131,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Money Types")
             .pathsToMatch("/api/moneytypes/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Money Types API")
                     .version(buildProperties.getVersion())
@@ -148,7 +148,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Operations")
             .pathsToMatch("/api/operations/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Operations API")
                     .version(buildProperties.getVersion())
@@ -165,7 +165,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Money Exchange")
             .pathsToMatch("/api/exchange/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Money Exchange API")
                     .version(buildProperties.getVersion())
@@ -182,7 +182,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Organizations")
             .pathsToMatch("/api/organizations/**", "/api/organizationGroups/**")
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                 new Info()
                     .title("Organizations API")
                     .version(buildProperties.getVersion())
@@ -200,7 +200,7 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
             .group("Actuator")
             .pathsToMatch(endpointProperties.getBasePath() + ALL_PATTERN)
-            .addOpenApiCustomiser(openApi -> openApi.info(
+            .addOpenApiCustomizer(openApi -> openApi.info(
                     new Info()
                         .title("MT Actuator API")
                         .version(buildProperties.getVersion())

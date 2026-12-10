@@ -7,7 +7,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.core.GrantedAuthorityDefaults;
 import org.springframework.web.filter.ForwardedHeaderFilter;
@@ -31,14 +31,14 @@ import org.springframework.web.filter.ForwardedHeaderFilter;
  * - `@SpringBootApplication`: Indicates a Spring Boot application and enables component scanning.
  * - `@EnableWebSecurity`: Enables Spring Security features.
  * - `@EnableJpaRepositories`: Enables JPA repository scanning and registers the custom base repository class.
- * - `@EnableGlobalMethodSecurity`: Activates global method security with support for secured and
+ * - `@EnableMethodSecurity`: Activates global method security with support for secured and
  * pre- / post-annotations.
  * - `@EnableFeignClients`: Enables scanning for Feign clients to facilitate remote service calls.
  */
 @SpringBootApplication
 @EnableWebSecurity
 @EnableJpaRepositories(repositoryBaseClass = NameFilteringRepository.class)
-@EnableGlobalMethodSecurity(securedEnabled = true, prePostEnabled = true)
+@EnableMethodSecurity(securedEnabled = true)
 @ComponentScan({"org.clematis.mt", "org.clematis.logging"})
 @EnableFeignClients(basePackages = "org.clematis.storage.client")
 public class ClematisMoneyTrackerApplication {
@@ -55,7 +55,7 @@ public class ClematisMoneyTrackerApplication {
 
     @Bean
     public ForwardedHeaderFilter forwardedHeaderFilter() {
-        return new ForwardedHeaderFilter();
+        return new ForwardedHeaderFilter(false);
     }
 
 }

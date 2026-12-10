@@ -8,6 +8,7 @@ import org.clematis.mt.projections.AccountSummaryProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
@@ -17,7 +18,8 @@ import org.springframework.data.rest.core.annotation.RestResource;
  * Repository for MonthlyDelta data access.
  */
 @RepositoryRestResource(path = "monthlyDeltas")
-public interface MonthlyDeltaRepository extends PagingAndSortingRepository<MonthlyDelta, MonthlyDeltaKey> {
+public interface MonthlyDeltaRepository extends PagingAndSortingRepository<MonthlyDelta, MonthlyDeltaKey>,
+    CrudRepository<MonthlyDelta, MonthlyDeltaKey> {
 
     /**
      * Get the total balance for a given currency up to the specified month and year.

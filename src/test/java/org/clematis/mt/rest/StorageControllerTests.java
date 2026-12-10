@@ -12,8 +12,8 @@ import org.clematis.storage.client.dto.FileMetadata;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -30,7 +30,7 @@ import com.tngtech.keycloakmock.api.TokenConfig;
 
 /**
  * REST API tests for StorageController endpoints covering branch conditions.
- * Uses @MockBean StorageApiClient from base class.
+ * Uses @MockitoBean StorageApiClient from base class.
  */
 @SuppressWarnings({"checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals"})
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

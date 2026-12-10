@@ -6,6 +6,7 @@ import org.clematis.mt.model.Income;
 import org.clematis.mt.projections.EntityAmountProjection;
 import org.clematis.mt.projections.MoneyShareInCurrencyProjection;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
@@ -16,7 +17,7 @@ import org.springframework.data.rest.core.annotation.RestResource;
  * Repository for income data access with Firebird database queries.
  */
 @RepositoryRestResource(path = "income")
-public interface IncomeRepository extends PagingAndSortingRepository<Income, Integer> {
+public interface IncomeRepository extends PagingAndSortingRepository<Income, Integer>, CrudRepository<Income, Integer> {
 
     /**
      * Calculates total income converted to the specified currency.

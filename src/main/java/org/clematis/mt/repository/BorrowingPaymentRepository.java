@@ -1,6 +1,7 @@
 package org.clematis.mt.repository;
 
 import org.clematis.mt.model.BorrowingPayment;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -9,6 +10,6 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
  */
 @RepositoryRestResource(path = "borrowingPayments")
 public interface BorrowingPaymentRepository
-    extends PagingAndSortingRepository<BorrowingPayment, Integer> {
+    extends PagingAndSortingRepository<BorrowingPayment, Integer>, CrudRepository<BorrowingPayment, Integer> {
 
 }

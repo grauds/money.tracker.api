@@ -2,7 +2,7 @@ package org.clematis.mt.repository;
 
 import java.io.Serializable;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 import org.clematis.mt.model.NamedEntity;
 import org.springframework.data.domain.Page;

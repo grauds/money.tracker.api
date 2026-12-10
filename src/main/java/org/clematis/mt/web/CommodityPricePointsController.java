@@ -1,7 +1,5 @@
 package org.clematis.mt.web;
 
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.clematis.mt.dto.PurchasePricePointDTO;
@@ -44,19 +42,6 @@ public class CommodityPricePointsController {
             return ResponseEntity.notFound().build();
         }
 
-        List<Object[]> rows = commodityRepository.findPurchasePricePointsByCommodityId(id);
-
-        List<PurchasePricePointDTO> result = new ArrayList<>();
-        for (Object[] row : rows) {
-            PurchasePricePointDTO dto = new PurchasePricePointDTO();
-            dto.setTradeplaceName((String) row[0]);
-            dto.setTradeplaceId((Integer) row[1]);
-            dto.setTransferDate((Date) row[2]);
-            dto.setPrice((Double) row[3]);
-            dto.setCurrencyCode((String) row[4]);
-            result.add(dto);
-        }
-
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(commodityRepository.findPurchasePricePointsByCommodityId(id));
     }
 }

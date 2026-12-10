@@ -1,11 +1,13 @@
 package org.clematis.mt.dto;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -14,6 +16,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @SuppressFBWarnings
 public class PurchasePricePointDTO {
 
@@ -22,7 +26,7 @@ public class PurchasePricePointDTO {
     private Integer tradeplaceId;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING)
-    private Date transferDate;
+    private LocalDate transferDate;
 
     private Double price;
 

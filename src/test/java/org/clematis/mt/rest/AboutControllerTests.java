@@ -5,12 +5,7 @@ import java.sql.Date;
 import org.clematis.mt.dto.GeneralStatsDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 
@@ -30,15 +25,15 @@ public class AboutControllerTests extends HateoasApiTests {
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
             + mock.getAccessToken(aTokenConfig().build()));
 
-        ResponseEntity<GeneralStatsDTO> infoAboutResponseEntity = getRestTemplateWithHalMessageConverter()
-            .exchange("/about", HttpMethod.GET,  new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, infoAboutResponseEntity.getStatusCode());
-        Assertions.assertNotNull(infoAboutResponseEntity);
-        Assertions.assertNotNull(infoAboutResponseEntity.getBody());
-
-        GeneralStatsDTO generalStatsDTO = infoAboutResponseEntity.getBody();
+        GeneralStatsDTO generalStatsDTO = getRestTestClientWithHalSupport()
+            .get()
+            .uri("/about")
+            .headers(h -> h.addAll(headers))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(GeneralStatsDTO.class)
+            .returnResult()
+            .getResponseBody();
 
         Assertions.assertNotNull(generalStatsDTO);
         Assertions.assertEquals(0, generalStatsDTO.getExpensesNoCommodity());

@@ -1,6 +1,9 @@
 package org.clematis.mt.repositories;
 
+import java.util.List;
+
 import org.clematis.mt.ClematisMoneyTrackerApplicationTests;
+import org.clematis.mt.dto.PurchasePricePointDTO;
 import org.clematis.mt.model.Commodity;
 import org.clematis.mt.repository.CommodityRepository;
 import org.junit.jupiter.api.Assertions;
@@ -29,6 +32,14 @@ public class CommodityRepositoryTests extends ClematisMoneyTrackerApplicationTes
     void countCommodities() {
         Assertions.assertEquals(1369, commodityRepository.count());
     }
+
+
+    @Test
+    public void testPricePoints() {
+        List<PurchasePricePointDTO> pricePoints = commodityRepository.findPurchasePricePointsByCommodityId(258);
+        Assertions.assertEquals(3, pricePoints.size());
+    }
+
 
     /**
      * Tests finding commodities using example-based matching with case-insensitive contains.

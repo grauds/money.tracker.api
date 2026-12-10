@@ -1,4 +1,6 @@
 spring:
+  jmx:
+    url: service:jmx:jmxmp://localhost:0/
   sql:
     init:
       mode: always

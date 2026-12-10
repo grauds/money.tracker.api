@@ -33,11 +33,10 @@ public class NoSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf().disable()
-            .cors().configurationSource(corsConfigurationSource)
-            .and()
-            .authorizeRequests()
-            .antMatchers(ALL_REGEXP).permitAll();
+            .csrf(csrf -> csrf.disable())
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers(ALL_REGEXP).permitAll());
 
         return http.build();
 
