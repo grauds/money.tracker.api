@@ -282,7 +282,7 @@ public interface ExpenseItemRepository extends JpaRepository<ExpenseItem, Intege
      *
      * @return count of expense items with no tradeplace
      */
-    @Query(value = "SELECT COUNT(1) FROM ExpenseItem e WHERE e.tradeplace = 1")
+    @Query(value = "SELECT COUNT(1) FROM ExpenseItem e WHERE e.tradeplace.id = 1")
     Long countItemsWithNoTradeplace();
 
     /**
@@ -290,6 +290,6 @@ public interface ExpenseItemRepository extends JpaRepository<ExpenseItem, Intege
      *
      * @return count of expense items with a tradeplace
      */
-    @Query(value = "SELECT COUNT(1) FROM ExpenseItem e WHERE e.tradeplace <> 1")
+    @Query(value = "SELECT COUNT(1) FROM ExpenseItem e WHERE e.tradeplace.id <> 1")
     Long countItemsWithTradeplace();
 }

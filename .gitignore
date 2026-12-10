@@ -50,3 +50,4 @@ docker/.devcontainer/
 /qodana.yaml
 /.gigacode/
 /src/main/resources/db/schema/.dbeaver/
+/.junie/

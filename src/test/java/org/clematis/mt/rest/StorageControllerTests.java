@@ -12,15 +12,10 @@ import org.clematis.storage.client.dto.FileMetadata;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -30,10 +25,11 @@ import com.tngtech.keycloakmock.api.TokenConfig;
 
 /**
  * REST API tests for StorageController endpoints covering branch conditions.
- * Uses @MockBean StorageApiClient from base class.
+ * Uses @MockitoBean StorageApiClient from base class.
  */
-@SuppressWarnings({"checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals"})
+@SuppressWarnings({ "checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals" })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 public class StorageControllerTests extends HateoasApiTests {
 
     private static final String BASE_PATH = "/api/storage/mt/commodities/1";
@@ -61,15 +57,15 @@ public class StorageControllerTests extends HateoasApiTests {
     public void testDownloadFileNotFound() {
         when(storageApiClient.getFilesByPath(anyString())).thenReturn(Collections.emptyList());
 
-        TestRestTemplate rt = getRestTemplateWithHalMessageConverter();
-        ResponseEntity<byte[]> response = rt.exchange(
-            BASE_PATH,
-            HttpMethod.GET,
-            new HttpEntity<>(createHeaders()),
-            byte[].class
-        );
-
-        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri(BASE_PATH)
+            .headers(h -> {
+                h.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+                h.setBearerAuth(mock.getAccessToken(TokenConfig.aTokenConfig().build()));
+            })
+            .exchange()
+            .expectStatus().isNotFound();
     }
 
     /**
@@ -84,18 +80,21 @@ public class StorageControllerTests extends HateoasApiTests {
             Collections.singletonList(fileMetadata)
         );
 
-        TestRestTemplate rt = getRestTemplateWithHalMessageConverter();
+        var result = getRestTestClientWithHalSupport()
+            .get()
+            .uri(BASE_PATH + "/files?extraPath=subdir")
+            .headers(h -> {
+                h.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+                h.setBearerAuth(mock.getAccessToken(TokenConfig.aTokenConfig().build()));
+            })
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(List.class)
+            .returnResult()
+            .getResponseBody();
 
-        ResponseEntity<List<FileMetadata>> response = rt.exchange(
-            BASE_PATH + "/files?extraPath=subdir",
-            HttpMethod.GET,
-            new HttpEntity<>(createHeaders()),
-            new ParameterizedTypeReference<>() {}
-        );
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(response.getBody());
-        Assertions.assertEquals(1, response.getBody().size());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(1, result.size());
     }
 
     /**
@@ -110,18 +109,21 @@ public class StorageControllerTests extends HateoasApiTests {
             Collections.singletonList(fileMetadata)
         );
 
-        TestRestTemplate rt = getRestTemplateWithHalMessageConverter();
+        var result = getRestTestClientWithHalSupport()
+            .get()
+            .uri(BASE_PATH + "/files")
+            .headers(h -> {
+                h.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+                h.setBearerAuth(mock.getAccessToken(TokenConfig.aTokenConfig().build()));
+            })
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(List.class)
+            .returnResult()
+            .getResponseBody();
 
-        ResponseEntity<List<FileMetadata>> response = rt.exchange(
-            BASE_PATH + "/files",
-            HttpMethod.GET,
-            new HttpEntity<>(createHeaders()),
-            new ParameterizedTypeReference<>() {}
-        );
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(response.getBody());
-        Assertions.assertEquals(1, response.getBody().size());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(1, result.size());
     }
 
     /**
@@ -186,14 +188,5 @@ public class StorageControllerTests extends HateoasApiTests {
                     TokenConfig.aTokenConfig().build()
                 ))
         ).andExpect(status().isCreated());
-    }
-
-    private HttpHeaders createHeaders() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-        headers.setBearerAuth(mock.getAccessToken(
-            TokenConfig.aTokenConfig().build()
-        ));
-        return headers;
     }
 }

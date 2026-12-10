@@ -6,6 +6,7 @@ import org.clematis.mt.projections.MoneyExchangeReportProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
@@ -15,7 +16,8 @@ import org.springframework.data.rest.core.annotation.RestResource;
  * Repository for MoneyExchange data access.
  */
 @RepositoryRestResource(path = "exchange", excerptProjection = MoneyExchangeEntry.class)
-public interface MoneyExchangeRepository extends PagingAndSortingRepository<MoneyExchange, Integer> {
+public interface MoneyExchangeRepository extends PagingAndSortingRepository<MoneyExchange, Integer>,
+    CrudRepository<MoneyExchange, Integer> {
 
     /**
      * Find all money exchanges by source and destination currency codes.

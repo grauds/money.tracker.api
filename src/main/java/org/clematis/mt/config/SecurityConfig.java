@@ -69,19 +69,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf().disable()
-            .cors().configurationSource(corsConfigurationSource)
-            .and()
+            .csrf(csrf -> csrf.disable())
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
             .addFilterBefore(jwtDebugFilter, UsernamePasswordAuthenticationFilter.class)
-            .authorizeRequests()
-            .antMatchers(HttpMethod.OPTIONS, ALL_REGEXP).permitAll()
-            .antMatchers(SWAGGER_WHITELIST).permitAll()
-            .antMatchers("/api" + ALL_REGEXP).authenticated()
-            .antMatchers(ALL_REGEXP).permitAll()
-            .and()
-            .oauth2ResourceServer()
-            .jwt()
-            .jwtAuthenticationConverter(jwtAuthenticationConverter());
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers(HttpMethod.OPTIONS, ALL_REGEXP).permitAll()
+                .requestMatchers(SWAGGER_WHITELIST).permitAll()
+                .requestMatchers("/api" + ALL_REGEXP).authenticated()
+                .requestMatchers(ALL_REGEXP).permitAll())
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
         return http.build();
     }

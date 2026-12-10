@@ -2,20 +2,12 @@ package org.clematis.mt.rest;
 
 import java.util.Collection;
 
-import org.clematis.mt.model.Account;
-import org.clematis.mt.model.AccountGroup;
 import org.clematis.mt.model.AccountTotal;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.hateoas.PagedModel;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 
@@ -26,6 +18,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  */
 @SuppressWarnings("checkstyle:MagicNumber")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 public class AccountsTests extends HateoasApiTests {
 
 
@@ -35,15 +28,12 @@ public class AccountsTests extends HateoasApiTests {
     @SuppressWarnings("checkstyle:MultipleStringLiterals")
     @Test
     public void testAccounts() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<PagedModel<Account>> accounts = getRestTemplateWithHalMessageConverter()
-                .exchange("/api/accounts",
-                    HttpMethod.GET,
-                    new HttpEntity<>(headers), new ParameterizedTypeReference<>() {}
-                );
-        Assertions.assertEquals(HttpStatus.OK, accounts.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/accounts")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -51,13 +41,12 @@ public class AccountsTests extends HateoasApiTests {
      */
     @Test
     public void testAccountGroups() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<PagedModel<AccountGroup>> accounts = getRestTemplateWithHalMessageConverter()
-                .exchange("/api/accountGroups", HttpMethod.GET, new HttpEntity<>(headers),
-                        new ParameterizedTypeReference<>() {});
-        Assertions.assertEquals(HttpStatus.OK, accounts.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/accountGroups")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
 
     }
 
@@ -67,20 +56,20 @@ public class AccountsTests extends HateoasApiTests {
     @Test
     @SuppressFBWarnings
     public void getBalances() {
-        TestRestTemplate testRestTemplate = getRestTemplateWithHalMessageConverter();
+        var result = getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/accountsTotals")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(PagedModel.class)
+            .returnResult();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + mock.getAccessToken(aTokenConfig().build()));
+        Assertions.assertNotNull(result);
+        PagedModel<AccountTotal> body = result.getResponseBody();
+        Assertions.assertNotNull(body);
 
-        ResponseEntity<PagedModel<AccountTotal>> accounts = testRestTemplate
-                .exchange("/api/accountsTotals", HttpMethod.GET,  new HttpEntity<>(headers),
-                        new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, accounts.getStatusCode());
-        Assertions.assertNotNull(accounts);
-        Assertions.assertNotNull(accounts.getBody());
-
-        Collection<AccountTotal> totals = accounts.getBody().getContent();
+        Collection<AccountTotal> totals = body.getContent();
         Assertions.assertNotNull(totals);
         Assertions.assertEquals(17, totals.size());
     }

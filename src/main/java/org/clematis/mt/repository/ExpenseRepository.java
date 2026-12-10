@@ -8,6 +8,7 @@ import org.clematis.mt.projections.AgentCommodityGroupProjection;
 import org.clematis.mt.projections.EntityAmountProjection;
 import org.clematis.mt.projections.MoneyShareInCurrencyProjection;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
@@ -20,7 +21,9 @@ import org.springframework.data.rest.core.annotation.RestResource;
  * date range, and currency.
  */
 @RepositoryRestResource(path = "expenses")
-public interface ExpenseRepository extends PagingAndSortingRepository<Expense, Integer> {
+public interface ExpenseRepository
+    extends PagingAndSortingRepository<Expense, Integer>,
+    CrudRepository<Expense, Integer> {
 
     /**
      * Retrieves expense aggregates grouped by agent and commodity group within a specified date range.

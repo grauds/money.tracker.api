@@ -2,6 +2,7 @@ package org.clematis.mt.repository;
 
 import java.util.List;
 
+import org.clematis.mt.dto.PurchasePricePointDTO;
 import org.clematis.mt.model.Commodity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -81,7 +82,7 @@ public interface CommodityRepository extends PagingAndSortingAndFilteringByNameR
             ORDER BY o.NAME ASC
             """,
         nativeQuery = true)
-    List<Object[]> findPurchasePricePointsByCommodityId(@Param("commodityId") Integer commodityId);
+    List<PurchasePricePointDTO> findPurchasePricePointsByCommodityId(@Param("commodityId") Integer commodityId);
 
 
 }

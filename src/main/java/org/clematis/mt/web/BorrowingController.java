@@ -2,7 +2,7 @@ package org.clematis.mt.web;
 
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.clematis.mt.dto.CreditSummaryDTO;
 import org.clematis.mt.projections.CreditSummaryProjection;

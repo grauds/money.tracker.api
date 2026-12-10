@@ -5,12 +5,8 @@ import java.util.List;
 import org.clematis.mt.dto.PurchasePricePointDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 
@@ -18,6 +14,7 @@ import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
  * REST API tests for PurchasePricePoints controller endpoints.
  */
 @SuppressWarnings("checkstyle:MultipleStringLiterals")
+@AutoConfigureRestTestClient
 public class PurchasePricePointsControllerTests extends HateoasApiTests {
 
     /**
@@ -25,18 +22,17 @@ public class PurchasePricePointsControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetPurchasePricePoints() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-                + mock.getAccessToken(aTokenConfig().build()));
+        var body = getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/commodities/258/purchasePricePoints")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(List.class)
+            .returnResult()
+            .getResponseBody();
 
-        ResponseEntity<List<PurchasePricePointDTO>> response = getRestTemplateWithHalMessageConverter()
-                .exchange("/api/commodities/258/purchasePricePoints",
-                        HttpMethod.GET,
-                        new HttpEntity<>(headers),
-                        new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(response.getBody());
+        Assertions.assertNotNull(body);
     }
 
     /**
@@ -44,20 +40,19 @@ public class PurchasePricePointsControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetPurchasePricePointsStructure() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-                + mock.getAccessToken(aTokenConfig().build()));
+        List<PurchasePricePointDTO> body = getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/commodities/258/purchasePricePoints")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(new ParameterizedTypeReference<List<PurchasePricePointDTO>>() {})
+            .returnResult()
+            .getResponseBody();
 
-        ResponseEntity<List<PurchasePricePointDTO>> response = getRestTemplateWithHalMessageConverter()
-                .exchange("/api/commodities/258/purchasePricePoints",
-                        HttpMethod.GET,
-                        new HttpEntity<>(headers),
-                        new ParameterizedTypeReference<>() {});
+        Assertions.assertNotNull(body);
 
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(response.getBody());
-
-        for (PurchasePricePointDTO dto : response.getBody()) {
+        for (PurchasePricePointDTO dto : body) {
             Assertions.assertNotNull(dto.getTradeplaceName());
             Assertions.assertNotNull(dto.getTradeplaceId());
             Assertions.assertNotNull(dto.getTransferDate());
@@ -70,16 +65,11 @@ public class PurchasePricePointsControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetPurchasePricePointsNotFound() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-                + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<List<PurchasePricePointDTO>> response = getRestTemplateWithHalMessageConverter()
-                .exchange("/api/commodities/999999/purchasePricePoints",
-                        HttpMethod.GET,
-                        new HttpEntity<>(headers),
-                        new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/commodities/999999/purchasePricePoints")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isNotFound();
     }
 }

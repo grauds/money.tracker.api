@@ -1,13 +1,7 @@
 package org.clematis.mt.rest;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 
 import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 
@@ -15,7 +9,8 @@ import static com.tngtech.keycloakmock.api.TokenConfig.aTokenConfig;
 /**
  * REST API tests for IncomeExpenseController endpoints.
  */
-@SuppressWarnings({"checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals"})
+@SuppressWarnings({ "checkstyle:MagicNumber", "checkstyle:MultipleStringLiterals" })
+@AutoConfigureRestTestClient
 public class IncomeExpenseControllerTests extends HateoasApiTests {
 
     /**
@@ -23,16 +18,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetIncomeTotalRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/income/search/total?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/income/search/total?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -40,16 +31,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetIncomeTotalUSD() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/income/search/total?code=USD", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/income/search/total?code=USD")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -57,16 +44,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetIncomeByCurrencyRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/income/search/totalByCurrency?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/income/search/totalByCurrency?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -74,16 +57,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetIncomeByCategoriesRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/income/search/totalByCategories?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/income/search/totalByCategories?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -91,16 +70,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetIncomeByOrganizationsRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/income/search/totalByOrganizations?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/income/search/totalByOrganizations?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -108,16 +83,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetExpenseTotalRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/expenses/search/total?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/expenses/search/total?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -125,16 +96,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetExpenseTotalUSD() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/expenses/search/total?code=USD", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/expenses/search/total?code=USD")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -142,16 +109,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetExpenseByCurrencyRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/expenses/search/totalByCurrency?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/expenses/search/totalByCurrency?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -159,16 +122,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetExpenseByCategoriesRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/expenses/search/totalByCategories?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/expenses/search/totalByCategories?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
     /**
@@ -176,16 +135,12 @@ public class IncomeExpenseControllerTests extends HateoasApiTests {
      */
     @Test
     public void testGetExpenseByOrganizationsRUB() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, "Bearer "
-            + mock.getAccessToken(aTokenConfig().build()));
-
-        ResponseEntity<?> response = getRestTemplateWithHalMessageConverter()
-            .exchange("/api/expenses/search/totalByOrganizations?code=RUB", HttpMethod.GET,
-                new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        getRestTestClientWithHalSupport()
+            .get()
+            .uri("/api/expenses/search/totalByOrganizations?code=RUB")
+            .headers(h -> h.setBearerAuth(mock.getAccessToken(aTokenConfig().build())))
+            .exchange()
+            .expectStatus().isOk();
     }
 
 }

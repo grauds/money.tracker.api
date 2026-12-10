@@ -6,6 +6,7 @@ import org.clematis.mt.projections.AgentCommodityGroupProjection;
 import org.clematis.mt.repository.ExpenseRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -54,7 +55,7 @@ public class AgentExpenseController {
             code, moisStart, anStart, moisEnd, anEnd
         );
         if (groups.isEmpty()) {
-            Pageable pageRequest = Pageable.unpaged();
+            Pageable pageRequest = PageRequest.of(0, 1);
             Page<AgentCommodityGroupProjection> p = Page.empty(pageRequest);
 
             HttpHeaders headers = new HttpHeaders();

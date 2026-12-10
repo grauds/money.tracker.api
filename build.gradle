@@ -3,8 +3,8 @@ plugins {
     id 'jacoco'
     id 'checkstyle'
 
-    id 'org.springframework.boot' version '2.7.18' // the latest Spring Boot 2
-    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
 
     id 'com.github.spotbugs' version '6.1.6'
 
@@ -12,17 +12,16 @@ plugins {
     id "org.asciidoctor.jvm.convert" version "4.0.4"
 }
 
-// ------------ Java version check ------------
-if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
-    throw new GradleException(
-        "Project requires JDK 17+. Current JDK: ${JavaVersion.current()} " +
-        "(JAVA_HOME=${System.getenv('JAVA_HOME')}). " +
-        "See .java-version for required version."
-    )
-}
-
 group = 'org.clematis'
 version = '1.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
 
 sourceSets {
     main {
@@ -32,110 +31,95 @@ sourceSets {
     }
 }
 
-java {
-    sourceCompatibility = '17'
-}
-
 configurations {
     asciidoctorExtensions
     compileOnly {
         extendsFrom annotationProcessor
     }
-}
-
-def githubEnv = layout.projectDirectory.file('config/build/github.env')
-if (githubEnv.asFile.exists()) {
-    def props = providers.fileContents(githubEnv).asText.map { text ->
-        def p = new Properties()
-        p.load(new StringReader(text))
-        return p
-    }.get()
-    ext.username = props.getProperty('USERNAME')
-    ext.token = props.getProperty('TOKEN')
-} else {
-    ext.username = providers.environmentVariable("USERNAME").getOrNull()
-    ext.token = providers.environmentVariable("TOKEN").getOrNull()
-}
-
-repositories {
-    mavenCentral()
-    maven {
-        name = "GitHubPackages"
-        url = URI.create("https://maven.pkg.github.com/grauds/clematis.storage.api.client")
-        credentials {
-            username = project.ext.username
-            password = project.ext.token
-        }
+    // Avoid pulling legacy FindBugs annotations that don't contain SuppressMatchType
+    configureEach {
+        exclude group: "com.google.code.findbugs", module: "annotations"
+        exclude group: "com.google.code.findbugs", module: "findbugs-annotations"
     }
 }
 
-
 dependencies {
-    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+    checkstyle "com.puppycrawl.tools:checkstyle:10.17.0"
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jpa'
-    annotationProcessor 'javax.persistence:javax.persistence-api:2.2'
+    asciidoctorExtensions 'org.springframework.restdocs:spring-restdocs-asciidoctor:3.0.3'
 
-    asciidoctorExtensions 'org.springframework.restdocs:spring-restdocs-asciidoctor'
+    annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt:6.10.1:jakarta'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+    spotbugs "com.github.spotbugs:spotbugs:4.9.8"
+    spotbugs "com.github.spotbugs:spotbugs-annotations:4.9.8"
 
     compileOnly (
-        'org.projectlombok:lombok',
-        'com.github.spotbugs:spotbugs:4.8.4',
-        'com.google.code.findbugs:annotations:3.0.1u2'
+            'org.projectlombok:lombok:1.18.42',
+            "com.github.spotbugs:spotbugs:4.9.8",
+            "com.github.spotbugs:spotbugs-annotations:4.9.8"
     )
-    checkstyle "com.puppycrawl.tools:checkstyle:10.9.3"
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    implementation "org.springframework.boot:spring-boot-starter-actuator"
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-data-rest'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'com.querydsl:querydsl-jpa'
+    implementation 'io.github.openfeign.querydsl:querydsl-jpa:6.10.1'
 
-    implementation 'org.clematis.storage:storage-api-client-spring2:1.1.0'
-    implementation 'org.clematis:clematis-commons-spring-boot-2:1.0.0-SNAPSHOT'
+    implementation 'org.clematis:clematis-commons-spring:1.0.0-SNAPSHOT'
+    implementation 'org.clematis.storage:storage-api-client:1.1.0'
 
-    runtimeOnly 'org.firebirdsql.jdbc:jaybird-jdk18:4.0.10.java8'
+    runtimeOnly 'org.firebirdsql.jdbc:jaybird:5.0.13.java11'
+    runtimeOnly 'org.hibernate.orm:hibernate-community-dialects'
 
-    implementation 'org.springdoc:springdoc-openapi-ui:1.8.0'
-    implementation 'org.springdoc:springdoc-openapi-security:1.8.0'
-    implementation 'org.springdoc:springdoc-openapi-hateoas:1.8.0'
-    implementation 'org.springdoc:springdoc-openapi-data-rest:1.8.0'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     implementation 'org.glassfish.main.external:jmxremote_optional-repackaged:5.0'
     // to use regexp in logback.xml
     implementation 'org.codehaus.janino:janino:3.1.12'
 
-    testImplementation ('org.springframework.boot:spring-boot-starter-test') {
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }
 
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
-    testCompileOnly (
-            "com.github.spotbugs:spotbugs:4.8.4",
-            "com.google.code.findbugs:annotations:3.0.1u2",
-            "org.projectlombok:lombok"
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.42'
+    testCompileOnly(
+            'org.projectlombok:lombok:1.18.42',
+            "com.github.spotbugs:spotbugs:4.9.8",
+            "com.github.spotbugs:spotbugs-annotations:4.9.8"
     )
 
-    testImplementation "org.testcontainers:testcontainers:1.21.3"
-    testImplementation "org.testcontainers:junit-jupiter:1.21.3"
-    testImplementation 'org.firebirdsql:firebird-testcontainers-java:1.4.0'
+    testImplementation 'org.springframework.boot:spring-boot-docker-compose'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.springframework.boot:spring-boot-starter-restclient'
+    testImplementation 'org.springframework.boot:spring-boot-resttestclient'
 
-    testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-jdbc'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.firebirdsql:firebird-testcontainers-java:2.0.1'
+
+    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+    testImplementation 'io.rest-assured:rest-assured:7.0.0'
 
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'com.tngtech.keycloakmock:mock-junit5:0.16.0'
+}
 
-    testImplementation 'org.springframework.restdocs:spring-restdocs-restassured'
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.cloud:spring-cloud-dependencies:2026.0.0'
+    }
 }
 
 ext {
     snippetsDir = file("${layout.buildDirectory.asFile.get()}/generated-snippets")
-    setProperty('commons-lang3.version', '3.13.0')
 }
 
 // ------------ Checkstyle configuration  ---------
@@ -155,9 +139,7 @@ tasks.register('checkstyleReport') {
     }
 }
 
-
 // ------------ Open API configuration  ---------
-
 openApi {
     outputDir.set(file("docs"))
     outputFileName.set("swagger.json")
@@ -165,7 +147,6 @@ openApi {
 }
 
 // ------------ JaCoCo configuration  ---------
-
 test {
     outputs.dir snippetsDir
     useJUnitPlatform()
@@ -203,7 +184,8 @@ jacocoTestReport {
 
 // ------------ Spotbugs configuration  ---------
 spotbugs {
-    reportsDir = file("${layout.buildDirectory.asFile.get()}/reports/spotbugs/main/spotbugs.html")
+    toolVersion = '4.9.8'
+    reportsDir = file("${layout.buildDirectory.asFile.get()}/reports/spotbugs/html")
     ignoreFailures = true
 }
 
@@ -231,9 +213,9 @@ asciidoctor {
     ]
 
     inputs.dir snippetsDir
-    outputDir "build/asciidoc"
-    sourceDir 'src/docs/asciidocs'
-    baseDir sourceDir
+    outputDir = "build/asciidoc"
+    sourceDir = file('src/docs/asciidocs')
+    baseDir = sourceDir
     sources {
         include 'api.adoc'
     }

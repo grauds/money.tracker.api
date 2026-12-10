@@ -3,7 +3,7 @@ package org.clematis.mt.config;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import javax.servlet.ServletException;
+import jakarta.servlet.ServletException;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
